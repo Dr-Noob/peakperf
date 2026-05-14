@@ -6,9 +6,12 @@
 #include <errno.h>
 #include <sched.h>
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 #include "../../global.hpp"
 #include "cpuid.hpp"
@@ -63,6 +66,9 @@ int32_t get_core_type(void) {
 }
 
 bool bind_to_cpu(int cpu_id) {
+#ifdef _WIN32
+  return SetThreadAffinityMask(GetCurrentThread(), 1 << cpu_id) != 0;
+#else
   cpu_set_t currentCPU;
   CPU_ZERO(&currentCPU);
   CPU_SET(cpu_id, &currentCPU);
@@ -70,11 +76,16 @@ bool bind_to_cpu(int cpu_id) {
     return false;
   }
   return true;
+#endif
 }
 
-struct hybrid_topology* get_hybrid_topology_internal(struct cpu* cpu) {
+struct hybrid_topology* get_hybrid_topology_internal([[maybe_unused]] struct cpu* cpu) {
   int ncores;
+#ifdef _WIN32
+  if ((ncores = GetActiveProcessorGroupCount()) == 0) {
+#else
   if((ncores = sysconf(_SC_NPROCESSORS_ONLN)) == -1) {
+#endif
     printErr("sysconf(_SC_NPROCESSORS_ONLN): %s", strerror(errno));
     return NULL;
   }
@@ -232,65 +243,66 @@ char* cpu_name() {
   //We can, fetch name
   eax = 0x80000002;
   cpuid(&eax, &ebx, &ecx, &edx);
+  int counter = 0;
 
-  name[__COUNTER__] = eax       & MASK;
-  name[__COUNTER__] = (eax>>8)  & MASK;
-  name[__COUNTER__] = (eax>>16) & MASK;
-  name[__COUNTER__] = (eax>>24) & MASK;
-  name[__COUNTER__] = ebx       & MASK;
-  name[__COUNTER__] = (ebx>>8)  & MASK;
-  name[__COUNTER__] = (ebx>>16) & MASK;
-  name[__COUNTER__] = (ebx>>24) & MASK;
-  name[__COUNTER__] = ecx       & MASK;
-  name[__COUNTER__] = (ecx>>8)  & MASK;
-  name[__COUNTER__] = (ecx>>16) & MASK;
-  name[__COUNTER__] = (ecx>>24) & MASK;
-  name[__COUNTER__] = edx       & MASK;
-  name[__COUNTER__] = (edx>>8)  & MASK;
-  name[__COUNTER__] = (edx>>16) & MASK;
-  name[__COUNTER__] = (edx>>24) & MASK;
+  name[counter++] = eax       & MASK;
+  name[counter++] = (eax>>8)  & MASK;
+  name[counter++] = (eax>>16) & MASK;
+  name[counter++] = (eax>>24) & MASK;
+  name[counter++] = ebx       & MASK;
+  name[counter++] = (ebx>>8)  & MASK;
+  name[counter++] = (ebx>>16) & MASK;
+  name[counter++] = (ebx>>24) & MASK;
+  name[counter++] = ecx       & MASK;
+  name[counter++] = (ecx>>8)  & MASK;
+  name[counter++] = (ecx>>16) & MASK;
+  name[counter++] = (ecx>>24) & MASK;
+  name[counter++] = edx       & MASK;
+  name[counter++] = (edx>>8)  & MASK;
+  name[counter++] = (edx>>16) & MASK;
+  name[counter++] = (edx>>24) & MASK;
 
   eax = 0x80000003;
   cpuid(&eax, &ebx, &ecx, &edx);
 
-  name[__COUNTER__] = eax       & MASK;
-  name[__COUNTER__] = (eax>>8)  & MASK;
-  name[__COUNTER__] = (eax>>16) & MASK;
-  name[__COUNTER__] = (eax>>24) & MASK;
-  name[__COUNTER__] = ebx       & MASK;
-  name[__COUNTER__] = (ebx>>8)  & MASK;
-  name[__COUNTER__] = (ebx>>16) & MASK;
-  name[__COUNTER__] = (ebx>>24) & MASK;
-  name[__COUNTER__] = ecx       & MASK;
-  name[__COUNTER__] = (ecx>>8)  & MASK;
-  name[__COUNTER__] = (ecx>>16) & MASK;
-  name[__COUNTER__] = (ecx>>24) & MASK;
-  name[__COUNTER__] = edx       & MASK;
-  name[__COUNTER__] = (edx>>8)  & MASK;
-  name[__COUNTER__] = (edx>>16) & MASK;
-  name[__COUNTER__] = (edx>>24) & MASK;
+  name[counter++] = eax       & MASK;
+  name[counter++] = (eax>>8)  & MASK;
+  name[counter++] = (eax>>16) & MASK;
+  name[counter++] = (eax>>24) & MASK;
+  name[counter++] = ebx       & MASK;
+  name[counter++] = (ebx>>8)  & MASK;
+  name[counter++] = (ebx>>16) & MASK;
+  name[counter++] = (ebx>>24) & MASK;
+  name[counter++] = ecx       & MASK;
+  name[counter++] = (ecx>>8)  & MASK;
+  name[counter++] = (ecx>>16) & MASK;
+  name[counter++] = (ecx>>24) & MASK;
+  name[counter++] = edx       & MASK;
+  name[counter++] = (edx>>8)  & MASK;
+  name[counter++] = (edx>>16) & MASK;
+  name[counter++] = (edx>>24) & MASK;
 
   eax = 0x80000004;
   cpuid(&eax, &ebx, &ecx, &edx);
 
-  name[__COUNTER__] = eax       & MASK;
-  name[__COUNTER__] = (eax>>8)  & MASK;
-  name[__COUNTER__] = (eax>>16) & MASK;
-  name[__COUNTER__] = (eax>>24) & MASK;
-  name[__COUNTER__] = ebx       & MASK;
-  name[__COUNTER__] = (ebx>>8)  & MASK;
-  name[__COUNTER__] = (ebx>>16) & MASK;
-  name[__COUNTER__] = (ebx>>24) & MASK;
-  name[__COUNTER__] = ecx       & MASK;
-  name[__COUNTER__] = (ecx>>8)  & MASK;
-  name[__COUNTER__] = (ecx>>16) & MASK;
-  name[__COUNTER__] = (ecx>>24) & MASK;
-  name[__COUNTER__] = edx       & MASK;
-  name[__COUNTER__] = (edx>>8)  & MASK;
-  name[__COUNTER__] = (edx>>16) & MASK;
-  name[__COUNTER__] = (edx>>24) & MASK;
+  name[counter++] = eax       & MASK;
+  name[counter++] = (eax>>8)  & MASK;
+  name[counter++] = (eax>>16) & MASK;
+  name[counter++] = (eax>>24) & MASK;
+  name[counter++] = ebx       & MASK;
+  name[counter++] = (ebx>>8)  & MASK;
+  name[counter++] = (ebx>>16) & MASK;
+  name[counter++] = (ebx>>24) & MASK;
+  name[counter++] = ecx       & MASK;
+  name[counter++] = (ecx>>8)  & MASK;
+  name[counter++] = (ecx>>16) & MASK;
+  name[counter++] = (ecx>>24) & MASK;
+  name[counter++] = edx       & MASK;
+  name[counter++] = (edx>>8)  & MASK;
+  name[counter++] = (edx>>16) & MASK;
+  name[counter++] = (edx>>24) & MASK;
 
-  name[__COUNTER__] = '\0';
+  name[counter++] = '\0';
 
   //Remove unused characters
   int i = 0;
